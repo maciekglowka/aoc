@@ -95,6 +95,8 @@ function parse(input)
 	return buttons
 end
 
+-- First
+
 function find_numbers(buttons, depth)
 	if depth >= 3 then
 		return { [0] = true }
@@ -115,6 +117,31 @@ end
 
 local buttons = parse(input)
 local numbers = find_numbers(buttons, 0)
+
+local sum = 0
+for n in pairs(numbers) do
+	sum = sum + n
+end
+
+print(sum)
+
+-- Second
+
+function find_numbers_two(numbers, buttons, base)
+	for _, button in ipairs(buttons) do
+		local r = button(base)
+		if r <= 9999 and not numbers[r] then
+			numbers[r] = true
+			find_numbers_two(numbers, buttons, r)
+			for n in pairs(numbers) do
+				numbers[n] = true
+			end
+		end
+	end
+end
+
+local numbers = {}
+find_numbers_two(numbers, buttons, 0)
 
 local sum = 0
 for n in pairs(numbers) do
