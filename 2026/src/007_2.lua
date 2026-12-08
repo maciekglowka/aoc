@@ -191,6 +191,9 @@ end
 
 function solve_op(coords, op, key)
 	local c = coords[key]
+	if c == nil then
+		return
+	end
 
 	for sx, x, sy, y, source in op:gmatch("is ([+-])(%d+),([+-])(%d+) from (%w+)") do
 		x = tonumber(x)
@@ -236,6 +239,9 @@ end
 
 function solve_rel(coords, op, key)
 	local c = coords[key]
+	if c == nil then
+		return
+	end
 
 	for sx, x, sy, y, source in op:gmatch("is ([+-])(%d+),([+-])(%d+) from (%w+)") do
 		x = tonumber(x)
@@ -284,7 +290,10 @@ local used = {}
 for k in pairs(roots) do
 	queue[1 + #queue] = k
 	used[k] = true
+	print("***", k)
 end
+
+local a = nil - 1
 
 while #queue > 0 do
 	-- ineffective pop
@@ -294,9 +303,9 @@ while #queue > 0 do
 	-- print(#queue)
 
 	if raw_ops[cur] ~= nil then
-		-- for i, s in ipairs(raw_ops[cur]) do
-		for i = #raw_ops[cur], 1, -1 do
-			s = raw_ops[cur][i]
+		for i, s in ipairs(raw_ops[cur]) do
+			-- for i = #raw_ops[cur], 1, -1 do
+			-- s = raw_ops[cur][i]
 			-- print(s)
 			local result = solve_op(coords, s, cur)
 			if result ~= nil then
@@ -304,44 +313,58 @@ while #queue > 0 do
 				local key = result["key"]
 				result["key"] = nil
 				coords[key] = result
-				print("@", key)
+				-- print("@", key)
 				if used[key] == nil then
 					queue[1 + #queue] = key
 					used[key] = true
 				end
 
-				table.remove(raw_ops[cur], i)
+				print("#", key)
+				-- print("!", cur, s, key, coords[key]["x"], coords[key]["y"])
+				-- table.remove(raw_ops[cur], i)
+			else
+				-- print("*", cur, s)
+				if used[cur] == nil then
+					queue[1 + #queue] = cur
+					used[cur] = true
+				end
 			end
 		end
 
-		if #raw_ops[cur] == 0 then
-			raw_ops[cur] = nil
-		end
+		-- if #raw_ops[cur] == 0 then
+		-- 	raw_ops[cur] = nil
+		-- end
 	end
 
 	if relations[cur] ~= nil then
 		for _, rel in ipairs(relations[cur]) do
 			if raw_ops[rel] ~= nil then
-				-- for i, s in ipairs(raw_ops[rel]) do
-				for i = #raw_ops[rel], 1, -1 do
-					s = raw_ops[rel][i]
+				for i, s in ipairs(raw_ops[rel]) do
+					-- for i = #raw_ops[rel], 1, -1 do
+					-- s = raw_ops[rel][i]
 					-- print("**", s)
 					local result = solve_rel(coords, s, cur)
 					if result ~= nil then
 						-- print("!", result["x"], result["y"])
 						coords[rel] = result
-						print("#", rel)
+						print("@", rel)
 						if used[rel] == nil then
 							queue[1 + #queue] = rel
 							used[rel] = true
 						end
-						table.remove(raw_ops[rel], i)
+						-- table.remove(raw_ops[rel], i)
+					else
+						if used[rel] == nil then
+							queue[1 + #queue] = rel
+							used[rel] = true
+						end
+						-- print("#", s, cur, rel)
 					end
 				end
 
-				if #raw_ops[rel] == 0 then
-					raw_ops[rel] = nil
-				end
+				-- if #raw_ops[rel] == 0 then
+				-- 	raw_ops[rel] = nil
+				-- end
 			end
 		end
 	end
